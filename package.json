@@ -1,0 +1,12 @@
+{
+  "name": "homev3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:shell": "pnpm --filter @mirpri/shell build",
+    "dev:shell": "pnpm --filter @mirpri/shell dev",
+    "dev": "pnpm build:shell && pnpm --filter site dev",
+    "build": "pnpm build:shell && pnpm --filter site build",
+    "preview": "pnpm --filter site preview"
+  }
+}

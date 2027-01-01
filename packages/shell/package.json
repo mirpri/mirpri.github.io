@@ -1,0 +1,35 @@
+{
+  "name": "@mirpri/shell",
+  "version": "0.1.0",
+  "description": "Framework-agnostic page skeleton with responsive Material navigation and Neovim statusline",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs"
+    },
+    "./shell.css": "./dist/shell.css",
+    "./browser": "./dist/shell.iife.js",
+    "./theme-init.js": "./dist/theme-init.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.2",
+    "typescript": "^5.8.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

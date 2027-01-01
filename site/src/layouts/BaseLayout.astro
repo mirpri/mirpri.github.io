@@ -1,0 +1,108 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@mirpri/shell/shell.css';
+import themeInitScript from '@mirpri/shell/theme-init.js?raw';
+
+export interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+  home?: boolean;
+}
+
+const {
+  title,
+  description = 'Mirpri\'s Home Page!',
+  currentPath = Astro.url.pathname,
+  home = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(currentPath, 'https://mirpri.com').toString();
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/bio/', label: 'Bio' },
+  { href: 'https://blog.mirpri.com', label: 'Blog', external: true },
+  { href: 'https://mirpri.com/mirnotes', label: 'Notes', external: true },
+];
+
+const normalize = (p: string) => p.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/';
+const activeNorm = normalize(currentPath);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <ClientRouter />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-33SKNTLRN6"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      if (!window.__mirpriGaInit) {
+        window.__mirpriGaInit = true;
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-33SKNTLRN6', { send_page_view: false });
+        document.addEventListener('astro:page-load', () => {
+          window.gtag('event', 'page_view', {
+            page_title: document.title,
+            page_location: window.location.href,
+            page_path: window.location.pathname + window.location.search,
+          });
+        });
+      }
+    </script>
+
+    <!-- Prevent theme flash before first paint & preserve across Astro transitions -->
+    <script is:inline set:html={themeInitScript}></script>
+
+    <script>
+      import '@mirpri/shell';
+    </script>
+  </head>
+  <body>
+    <mirpri-shell mode={home ? 'home' : undefined}>
+      <shell-nav brand="Mirpri" avatar="owl" brand-href="/" transition:persist="mirpri-shell-nav">
+        {
+          navItems.map((item) => {
+            const isCurrent = !item.external && normalize(item.href) === activeNorm;
+            return (
+              <a
+                href={item.href}
+                aria-current={isCurrent ? 'page' : undefined}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noreferrer' : undefined}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </shell-nav>
+
+      <main class="shell-prose" transition:animate="fade">
+        <slot />
+        <shell-end-mark></shell-end-mark>
+      </main>
+
+      <shell-statusline owner="© 2027 Mirpri" transition:persist="mirpri-statusline"></shell-statusline>
+    </mirpri-shell>
+  </body>
+</html>

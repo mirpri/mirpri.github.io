@@ -1,0 +1,635 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const projects = [
+  {
+    name: 'Mirpass',
+    tag: 'SSO · Auth',
+    href: 'https://pass.mirpri.com',
+    desc: 'OAuth SSO and identity platform for developers.',
+    light: '30, 107, 123',
+    dark: '107, 203, 232',
+  },
+  {
+    name: 'NeonVocab',
+    tag: 'AI · Learning',
+    href: 'https://mirpri.com/neonvocab',
+    desc: 'Smart vocabulary builder with distraction-free reading.',
+    light: '46, 111, 64',
+    dark: '142, 206, 114',
+  },
+  {
+    name: 'MirNotes',
+    tag: 'Notes · Docs',
+    href: 'https://mirpri.com/mirnotes',
+    desc: 'Structured learning journal and technical notebook.',
+    light: '166, 61, 74',
+    dark: '240, 125, 142',
+  },
+  {
+    name: 'Mirshare',
+    tag: 'Cloudflare · Storage',
+    href: 'https://share.mirpri.com',
+    desc: 'Lightweight file sharing service on Cloudflare R2/D1.',
+    light: '104, 75, 150',
+    dark: '181, 148, 245',
+  },
+  {
+    name: 'PaperXray',
+    tag: 'AI · Research',
+    href: 'https://paperxray.mirpri.com',
+    desc: 'Multi-dimensional AI analysis for research papers.',
+    light: '148, 104, 24',
+    dark: '224, 180, 104',
+  },
+  {
+    name: 'Puppy Go',
+    tag: 'AI · Mobile',
+    href: 'https://puppygoapp.com',
+    desc: 'AI fitness and workout companion.',
+    light: '181, 84, 36',
+    dark: '242, 154, 98',
+  },
+];
+---
+
+<BaseLayout title="Mirpri" description="Personal homepage of Mirpri — full-stack applications, AI systems, etc." home>
+  <header class="hero">
+    <div class="hero__meta">Full-Stack &amp; AI</div>
+    <h1>Mirpri</h1>
+    <p class="hero__lead">
+      Hi, I'm Mirpri—a CS student and builder working across <strong>AI systems</strong> and <strong> full-stack web</strong>.
+      I enjoy crafting imaginative systems and applications and shipping things end-to-end.
+      Always excited to meet fellow builders to exchange ideas.
+      My inbox is always open, and I read every message.
+    <div class="hero__links">
+      <a href="https://github.com/mirpri" class="chip chip--primary" target="_blank" rel="noreferrer">
+        <Icon name="github" />
+        <span>GitHub</span>
+      </a>
+      <a href="https://blog.mirpri.com" class="chip" target="_blank" rel="noreferrer">
+        <Icon name="blog" />
+        <span>Blog</span>
+      </a>
+      <a href="https://mirpri.com/mirnotes" class="chip" target="_blank" rel="noreferrer">
+        <Icon name="notes" />
+        <span>MirNotes</span>
+      </a>
+      <a href="mailto:hi@mirpri.com" class="chip">
+        <Icon name="mail" />
+        <span>hi@mirpri.com</span>
+      </a>
+    </div>
+  </header>
+
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <div class="project-grid">
+      {
+        projects.map((p) => (
+          <a
+            class="project-card"
+            href={p.href}
+            target="_blank"
+            rel="noreferrer"
+            style={`--accent-light: ${p.light}; --accent-dark: ${p.dark};`}
+          >
+            <div class="project-card__head">
+              <div class="project-card__title">
+                <h3>{p.name}</h3>
+                <span class="card__tag">{p.tag}</span>
+              </div>
+              <Icon name="external" size={13} class="ext-icon" />
+            </div>
+            <p>{p.desc}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="posts">
+    <h2>Recent Posts</h2>
+    <ul class="posts-list" data-recent-posts aria-busy="true">
+      {[72, 60, 78, 66, 54].map((width) => (
+        <li>
+          <div class="post-row post-row--skeleton" aria-hidden="true">
+            <span class="post-skel post-skel--date"></span>
+            <span class="post-skel post-skel--title" style={`width:${width}%`}></span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="posts-more">
+      <a class="inline-link" href="https://blog.mirpri.com" target="_blank" rel="noreferrer">
+        <span>All posts on blog.mirpri.com</span>
+        <Icon name="external" size={13} class="ext-icon" />
+      </a>
+    </div>
+  </section>
+
+  <section id="stack">
+    <h2>Stack</h2>
+    <dl class="stack-table">
+      <div class="stack-table__row">
+        <dt>Languages</dt>
+        <dd>TypeScript · Python · C/C++ · Java · Go · Rust</dd>
+      </div>
+      <div class="stack-table__row">
+        <dt>Web</dt>
+        <dd>React · Node.js · MySQL · Docker</dd>
+      </div>
+      <div class="stack-table__row">
+        <dt>AI / ML</dt>
+        <dd>vLLM · PyTorch</dd>
+      </div>
+    </dl>
+  </section>
+
+  <shell-toc></shell-toc>
+</BaseLayout>
+
+<script>
+  interface CachedPost {
+    title: string;
+    link: string;
+    date: string;
+    timestamp: number;
+  }
+
+  interface CachePayload {
+    savedAt: number;
+    posts: CachedPost[];
+  }
+
+  const FEED_URL = 'https://blog.mirpri.com/rss.xml';
+  const CACHE_KEY = 'mirpri-recent-posts-v1';
+  const CACHE_TTL_MS = 5 * 60 * 1000;
+  const POST_LIMIT = 5;
+
+  function formatUtcDate(timestamp: number): string {
+    const d = new Date(timestamp);
+    const year = d.getUTCFullYear();
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function readCache(): CachePayload | null {
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<CachePayload>;
+      if (typeof parsed.savedAt !== 'number' || !Array.isArray(parsed.posts)) {
+        return null;
+      }
+      return { savedAt: parsed.savedAt, posts: parsed.posts };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCache(posts: CachedPost[]): void {
+    try {
+      const payload: CachePayload = { savedAt: Date.now(), posts };
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
+  function createExtIcon(): SVGSVGElement {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'ext-icon');
+    svg.setAttribute('width', '13');
+    svg.setAttribute('height', '13');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const p1 = document.createElementNS(ns, 'path');
+    p1.setAttribute('d', 'M7 17 17 7');
+    const p2 = document.createElementNS(ns, 'path');
+    p2.setAttribute('d', 'M7 7h10v10');
+
+    svg.append(p1, p2);
+    return svg;
+  }
+
+  function renderPosts(list: HTMLElement, posts: CachedPost[]): void {
+    const fragment = document.createDocumentFragment();
+    for (const post of posts) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.className = 'post-row';
+      a.href = post.link;
+      a.target = '_blank';
+      a.rel = 'noreferrer';
+
+      const time = document.createElement('time');
+      if (post.date) {
+        time.setAttribute('datetime', post.date);
+        time.textContent = post.date;
+      }
+
+      const title = document.createElement('span');
+      title.className = 'post-row__title';
+      title.textContent = post.title;
+
+      a.append(time, title, createExtIcon());
+      li.appendChild(a);
+      fragment.appendChild(li);
+    }
+
+    list.replaceChildren(fragment);
+    list.setAttribute('aria-busy', 'false');
+  }
+
+  function renderEmpty(list: HTMLElement, message: string): void {
+    const li = document.createElement('li');
+    const p = document.createElement('p');
+    p.className = 'post-empty';
+    p.textContent = message;
+    li.appendChild(p);
+    list.replaceChildren(li);
+    list.setAttribute('aria-busy', 'false');
+  }
+
+  function parseRss(xmlText: string): CachedPost[] {
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    if (doc.querySelector('parsererror')) return [];
+
+    const items = Array.from(doc.querySelectorAll('item'));
+    const posts: CachedPost[] = [];
+    for (const item of items) {
+      const title = item.querySelector('title')?.textContent?.trim() ?? '';
+      const link = item.querySelector('link')?.textContent?.trim() ?? '';
+      const pubDate = item.querySelector('pubDate')?.textContent?.trim() ?? '';
+      if (!title || !link) continue;
+
+      const parsed = pubDate ? Date.parse(pubDate) : NaN;
+      const timestamp = Number.isFinite(parsed) ? parsed : 0;
+      const date = timestamp > 0 ? formatUtcDate(timestamp) : '';
+
+      posts.push({ title, link, date, timestamp });
+    }
+
+    return posts
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, POST_LIMIT);
+  }
+
+  async function initRecentPosts(): Promise<void> {
+    const list = document.querySelector<HTMLElement>('[data-recent-posts]');
+    if (!list) return;
+
+    const cached = readCache();
+    const hasCache = Boolean(cached && cached.posts.length > 0);
+    if (hasCache && cached) {
+      renderPosts(list, cached.posts);
+      if (Date.now() - cached.savedAt < CACHE_TTL_MS) {
+        return;
+      }
+    }
+
+    try {
+      const res = await fetch(FEED_URL, {
+        headers: { Accept: 'application/rss+xml, application/xml, text/xml' },
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const xml = await res.text();
+      const posts = parseRss(xml);
+      if (posts.length === 0) {
+        throw new Error('Empty RSS feed');
+      }
+      writeCache(posts);
+      if (list.isConnected) {
+        renderPosts(list, posts);
+      }
+    } catch {
+      if (!hasCache && list.isConnected) {
+        renderEmpty(list, 'Unable to load recent posts.');
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', initRecentPosts);
+</script>
+
+<style>
+  .hero {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--shell-border);
+    margin-bottom: 2rem;
+  }
+
+  .hero__meta {
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--shell-accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .hero__lead {
+    font-size: 1.02rem;
+    color: var(--shell-text-muted);
+    max-width: 64ch;
+    margin-top: 0.5rem;
+  }
+
+  .hero__lead strong {
+    color: var(--shell-text);
+    font-weight: 600;
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1.25rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 12px;
+    line-height: 1;
+    border-radius: 3px;
+    font-family: var(--shell-font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--shell-text);
+    background: var(--shell-surface-subtle);
+    border: 1px solid var(--shell-border);
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+
+  .project-card :global(.ext-icon),
+  .inline-link :global(.ext-icon),
+  .posts-list :global(.ext-icon) {
+    color: var(--shell-text-subtle);
+    transition: color 160ms ease;
+  }
+
+  .chip:hover {
+    border-color: var(--shell-accent);
+    color: var(--shell-accent);
+  }
+
+  .chip--primary {
+    background: var(--shell-accent-soft);
+    border-color: transparent;
+    color: var(--shell-accent);
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .project-card {
+    --shell-accent: rgb(var(--accent-light));
+    --shell-accent-soft: rgba(var(--accent-light), 0.1);
+    display: block;
+    padding: 1.05rem 1.2rem;
+    border-radius: 3px;
+    border: 1px solid var(--shell-border);
+    background: var(--shell-surface-subtle);
+    text-decoration: none;
+    transition: border-color 160ms ease;
+  }
+
+  :global([data-theme='dark']) .project-card {
+    --shell-accent: rgb(var(--accent-dark));
+    --shell-accent-soft: rgba(var(--accent-dark), 0.14);
+  }
+
+  .project-card:hover {
+    border-color: var(--shell-accent);
+  }
+
+  .project-card:hover :global(.ext-icon) {
+    color: var(--shell-accent);
+  }
+
+  .project-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 0.45rem;
+  }
+
+  .project-card__title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .card__tag {
+    display: inline-block;
+    font-family: var(--shell-font-mono);
+    font-size: 0.71rem;
+    font-weight: 500;
+    color: var(--shell-accent);
+    background: var(--shell-accent-soft);
+    padding: 2px 7px;
+    border-radius: 2px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .project-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--shell-text);
+  }
+
+  .project-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--shell-text-muted);
+    line-height: 1.58;
+  }
+
+  .posts-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .posts-list :global(li) {
+    border-bottom: 1px solid var(--shell-border);
+  }
+
+  .posts-list :global(.post-row) {
+    display: grid;
+    grid-template-columns: 108px 1fr auto;
+    gap: 14px;
+    align-items: baseline;
+    padding: 0.72rem 0;
+    text-decoration: none;
+    color: var(--shell-text);
+    transition: color 160ms ease;
+  }
+
+  .posts-list :global(li:first-child .post-row) {
+    padding-top: 0.35rem;
+  }
+
+  .posts-list :global(.post-row time) {
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    color: var(--shell-text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .posts-list :global(.post-row__title) {
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: var(--shell-text);
+    transition: color 160ms ease;
+  }
+
+  .posts-list :global(.post-row svg) {
+    display: block;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .posts-list :global(.post-row:hover .post-row__title),
+  .posts-list :global(.post-row:hover .ext-icon) {
+    color: var(--shell-accent);
+  }
+
+  .posts-list :global(.post-row--skeleton) {
+    align-items: center;
+  }
+
+  .posts-list :global(.post-row--skeleton)::after {
+    content: '\00a0';
+    font-size: 0.94rem;
+    line-height: 1.45;
+    width: 13px;
+    visibility: hidden;
+  }
+
+  .posts-list :global(.post-skel) {
+    display: block;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--shell-surface-subtle);
+    animation: post-skel-pulse 1.4s ease-in-out infinite;
+  }
+
+  .posts-list :global(.post-skel--date) {
+    width: 78px;
+  }
+
+  .posts-list :global(.post-skel--title) {
+    max-width: 100%;
+  }
+
+  .posts-list :global(.post-empty) {
+    margin: 0;
+    padding: 0.72rem 0;
+    font-size: 0.9rem;
+    color: var(--shell-text-subtle);
+  }
+
+  @keyframes post-skel-pulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  .posts-more {
+    margin-top: 0.75rem;
+  }
+
+  .inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--shell-text-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--shell-border);
+    padding-bottom: 1px;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .inline-link:hover {
+    color: var(--shell-accent);
+    border-bottom-color: var(--shell-accent);
+  }
+
+  .inline-link:hover :global(.ext-icon) {
+    color: var(--shell-accent);
+  }
+
+  .stack-table {
+    margin: 0;
+  }
+
+  .stack-table__row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 12px;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--shell-border);
+    align-items: baseline;
+  }
+
+  .stack-table dt {
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    color: var(--shell-text-subtle);
+  }
+
+  .stack-table dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--shell-text);
+  }
+
+  @media (max-width: 640px) {
+    .project-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .posts-list :global(.post-row) {
+      grid-template-columns: 1fr auto;
+      row-gap: 3px;
+    }
+
+    .posts-list :global(.post-row time),
+    .posts-list :global(.post-skel--date) {
+      grid-column: 1 / -1;
+    }
+
+    .stack-table__row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

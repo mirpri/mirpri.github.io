@@ -1,0 +1,378 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+
+interface ResearchLink {
+  label: string;
+  href: string;
+}
+
+interface ResearchItem {
+  year: string;
+  topic: string;
+  title: string;
+  summary: string;
+  links?: ResearchLink[];
+}
+
+const research: ResearchItem[] = [
+  {
+    year: '2026',
+    topic: 'LLM Serving',
+    title: 'Multi-Turn LLM Agent Serving',
+    summary:
+      'Coordinating request scheduling, KV-cache management, and adaptive speculative decoding to mitigate prefix eviction and recomputation under memory contention.',
+  },
+  {
+    year: '2026',
+    topic: 'Diffusion · SR',
+    title: 'LPNSR: Prior-Enhanced Diffusion Image Super-Resolution',
+    summary:
+      'Few-step diffusion super-resolution framework using an LR-guided noise predictor and pre-upsampled initialization to preserve structural priors.',
+  },
+  {
+    year: '2025',
+    topic: 'Multimodal',
+    title: 'Multimodal LLM Agent Acceleration',
+    summary:
+      'Dynamic pruning and scheduling strategies in Python and vLLM for single-machine multimodal agents to improve inference throughput and hardware utilization.',
+  },
+  {
+    year: '2025',
+    topic: 'Agent Systems',
+    title: 'LLM-Guided Small-Model Agents',
+    summary:
+      'Hierarchical agent architecture pairing high-level LLM planning with lightweight local execution models for on-device tasks.',
+  },
+];
+
+interface AwardItem {
+  title: string;
+  org: string;
+}
+
+const awards: AwardItem[] = [
+  {
+    title: 'National Scholarship',
+    org: 'Ministry of Education of China (Top Undergraduate Honor)',
+  },
+  {
+    title: 'Exceptional Undergraduate Student',
+    org: 'Huazhong University of Science and Technology',
+  },
+  {
+    title: 'Second Prize, National Finals',
+    org: 'China “Challenge Cup” Science and Technology Competition (Special Track)',
+  },
+  {
+    title: 'Grand Prize',
+    org: 'National English Competition for College Students (Category C)',
+  },
+];
+---
+
+<BaseLayout
+  title="Shizhuo Liu"
+  description="Shizhuo Liu — CS undergraduate at HUST researching machine learning systems."
+>
+  <header class="hero">
+    <div class="hero__meta">Computer Science · Machine Learning Systems</div>
+    <h1>Shizhuo Liu</h1>
+    <p class="hero__lead">
+      Undergraduate in the Turing Class at the School of Computer Science and Technology, <strong>Huazhong
+      University of Science and Technology</strong> (HUST). Currently, I am visiting
+      <strong>UC Berkeley</strong>.
+    </p>
+    <p class="hero__lead">
+      My research examines how <strong>emerging AI workloads challenge the assumptions of existing serving systems</strong>. As applications evolve from single-turn requests into long-running agents, multimodal pipelines, and real-time systems, serving infrastructure must become far more adaptive, efficient, and low-latency. To this end, I explore how exploiting workload structure, execution dynamics, and model behavior can reshape large-model inference. More ambitiously, I am interested in closing the loop: empowering AI systems to inspect, adapt, and optimize the very serving infrastructure that runs them.
+    </p>
+    <div class="hero__links">
+      <a href="mailto:6shizhuo@gmail.com" class="chip chip--primary">
+        <Icon name="mail" />
+        <span>6shizhuo@gmail.com</span>
+      </a>
+      <a href="https://github.com/mirpri" class="chip" target="_blank" rel="noreferrer">
+        <Icon name="github" />
+        <span>GitHub</span>
+      </a>
+      <a href="https://blog.mirpri.com" class="chip" target="_blank" rel="noreferrer">
+        <Icon name="blog" />
+        <span>Blog</span>
+      </a>
+    </div>
+  </header>
+
+  <section id="research">
+    <h2>Research</h2>
+
+    <div class="timeline">
+      {
+        research.map((item) => (
+          <article class="timeline-item">
+            <div class="timeline-item__side">
+              <time>{item.year}</time>
+              <span class="topic-tag">{item.topic}</span>
+            </div>
+            <div class="timeline-item__body">
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+              {item.links && item.links.length > 0 && (
+                <div class="timeline-item__links">
+                  {item.links.map((link) => (
+                    <a class="inline-link" href={link.href} target="_blank" rel="noreferrer">
+                      <span>{link.label}</span>
+                      <Icon name="external" size={13} class="ext-icon" />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="honors">
+    <h2>Honors &amp; Awards</h2>
+    <ul class="awards-list">
+      {
+        awards.map((award) => (
+          <li>
+            <span class="award-title">{award.title}</span>
+            <span class="award-org">{award.org}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <p class="skills-line">Python · C/C++ · PyTorch · vLLM · Linux</p>
+  </section>
+
+  <shell-toc></shell-toc>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--shell-border);
+    margin-bottom: 2rem;
+  }
+
+  .hero__meta {
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--shell-accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .hero__lead {
+    font-size: 1.02rem;
+    color: var(--shell-text-muted);
+    max-width: 66ch;
+    margin-top: 0.5rem;
+  }
+
+  .hero__lead strong {
+    color: var(--shell-text);
+    font-weight: 600;
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1.25rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 12px;
+    line-height: 1;
+    border-radius: 3px;
+    font-family: var(--shell-font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--shell-text);
+    background: var(--shell-surface-subtle);
+    border: 1px solid var(--shell-border);
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+
+  .chip:hover {
+    border-color: var(--shell-accent);
+    color: var(--shell-accent);
+  }
+
+  .chip--primary {
+    background: var(--shell-accent-soft);
+    border-color: transparent;
+    color: var(--shell-accent);
+  }
+
+  /* 2-column academic timeline layout */
+  .timeline {
+    display: grid;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 124px 1fr;
+    gap: 24px;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--shell-border);
+    align-items: start;
+  }
+
+  .timeline-item:first-child {
+    padding-top: 0.4rem;
+  }
+
+  .timeline-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .timeline-item__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .timeline-item__side time {
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    color: var(--shell-text-subtle);
+    line-height: 1.3;
+  }
+
+  .topic-tag {
+    display: inline-block;
+    font-family: var(--shell-font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--shell-accent);
+    background: var(--shell-accent-soft);
+    padding: 2px 7px;
+    border-radius: 2px;
+    line-height: 1.3;
+  }
+
+  .timeline-item__body h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.03rem;
+    font-weight: 600;
+    color: var(--shell-text);
+    line-height: 1.32;
+  }
+
+  .timeline-item__body p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--shell-text-muted);
+    line-height: 1.62;
+  }
+
+  .timeline-item__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 0.5rem;
+  }
+
+  .inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--shell-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--shell-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--shell-border);
+    padding-bottom: 1px;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .inline-link :global(.ext-icon) {
+    color: var(--shell-text-subtle);
+    transition: color 160ms ease;
+  }
+
+  .inline-link:hover {
+    color: var(--shell-accent);
+    border-bottom-color: var(--shell-accent);
+  }
+
+  .inline-link:hover :global(.ext-icon) {
+    color: var(--shell-accent);
+  }
+
+  .awards-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .awards-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.72rem 0;
+    border-bottom: 1px solid var(--shell-border);
+  }
+
+  .awards-list li:first-child {
+    padding-top: 0.35rem;
+  }
+
+  .awards-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .award-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--shell-text);
+    line-height: 1.38;
+  }
+
+  .award-org {
+    font-size: 0.88rem;
+    color: var(--shell-text-muted);
+    line-height: 1.45;
+  }
+
+  .skills-line {
+    margin: 0.35rem 0 0;
+    font-size: 0.94rem;
+    color: var(--shell-text);
+  }
+
+  @media (max-width: 640px) {
+    .timeline-item {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .timeline-item__side {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+</style>

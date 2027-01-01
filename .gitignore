@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+site/public/shell/
+.DS_Store
+*.log
